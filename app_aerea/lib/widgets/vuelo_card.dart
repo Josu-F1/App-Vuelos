@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/vuelo.dart';
+import '../config/api_config.dart';
 
 class TicketClipper extends CustomClipper<Path> {
   final double holeRadius;
@@ -201,7 +202,7 @@ class VueloCard extends StatelessWidget {
                             ),
                             elevation: 0,
                           ),
-                          child: const Text("Seleccionar", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                          child: Text(ApiConfig.isAdmin ? "Editar" : "Seleccionar", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
                         ),
                       ),
                     ],

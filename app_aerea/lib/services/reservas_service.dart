@@ -20,7 +20,7 @@ class ReservasService {
     );
 
     if (response.statusCode != 201) {
-      final mensaje = _obtenerMensajeError(response.body);
+      final mensaje = _obtenerMensajeError(response);
 
       throw Exception(mensaje);
     }
@@ -55,13 +55,19 @@ class ReservasService {
     );
 
     if (response.statusCode != 200) {
-      final mensaje = _obtenerMensajeError(response.body);
+      final mensaje = _obtenerMensajeError(response);
 
       throw Exception(mensaje);
     }
   }
 
-  String _obtenerMensajeError(String body) {
+  String _obtenerMensajeError(http.Response response) {
+    String body = "";
+    try {
+      body = utf8.decode(response.bodyBytes);
+    } catch (_) {
+      body = response.body;
+    }
     try {
       final data = jsonDecode(body);
 

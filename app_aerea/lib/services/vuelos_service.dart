@@ -27,6 +27,6 @@ class VuelosService {
       throw Exception("Sesión expirada o token inválido");
     }
 
-    throw Exception("No se pudieron obtener los vuelos");
+    throw Exception(ApiConfig.obtenerMensajeError(response));
   }
 }

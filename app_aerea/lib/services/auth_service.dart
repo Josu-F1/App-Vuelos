@@ -17,7 +17,7 @@ class AuthService {
     );
 
     if (response.statusCode != 201) {
-      throw Exception(response.body);
+      throw Exception(ApiConfig.obtenerMensajeError(response));
     }
   }
 
@@ -42,7 +42,7 @@ class AuthService {
       return loginResponse;
     }
 
-    throw Exception("Usuario o contraseña incorrectos");
+    throw Exception(ApiConfig.obtenerMensajeError(response));
   }
 
   Future<bool> checkToken() async {

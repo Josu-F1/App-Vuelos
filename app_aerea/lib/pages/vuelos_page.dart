@@ -209,7 +209,10 @@ class _VuelosPageState extends State<VuelosPage> {
                   child: TextField(
                     controller: origenCtrl,
                     readOnly: widget.reservaAReagendar != null,
-                    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]'))],
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(RegExp(r'[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]')),
+                      LengthLimitingTextInputFormatter(30),
+                    ],
                     style: TextStyle(color: widget.reservaAReagendar != null ? Colors.white54 : Colors.white, fontWeight: FontWeight.bold),
                     decoration: const InputDecoration(
                       labelText: "Origen",
@@ -231,7 +234,10 @@ class _VuelosPageState extends State<VuelosPage> {
                   child: TextField(
                     controller: destinoCtrl,
                     readOnly: widget.reservaAReagendar != null,
-                    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]'))],
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(RegExp(r'[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]')),
+                      LengthLimitingTextInputFormatter(30),
+                    ],
                     style: TextStyle(color: widget.reservaAReagendar != null ? Colors.white54 : Colors.white, fontWeight: FontWeight.bold),
                     decoration: const InputDecoration(
                       labelText: "Destino",
@@ -365,7 +371,18 @@ class _VuelosPageState extends State<VuelosPage> {
                             itemBuilder: (context, index) {
                               return VueloCard(
                                 vuelo: vuelos[index],
-                                onReservar: () => abrirSeleccionAsientos(vuelos[index]),
+                                onReservar: () {
+                                  if (ApiConfig.isAdmin) {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => CrearVueloPage(vueloAEditar: vuelos[index]),
+                                      ),
+                                    ).then((_) => buscar());
+                                  } else {
+                                    abrirSeleccionAsientos(vuelos[index]);
+                                  }
+                                },
                               );
                             },
                           ),

@@ -31,7 +31,7 @@ class AuthService:
             cursor.execute("""
                 INSERT INTO tokens
                 (usuario_id, token, fecha_expiracion, activo)
-                VALUES (%s, %s,  NOW() + INTERVAL '2 minutes', TRUE)
+                VALUES (%s, %s,  NOW() + INTERVAL '10 minutes', TRUE)
             """, (
                 fila["id"],
                 token

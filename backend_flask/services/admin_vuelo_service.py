@@ -99,3 +99,60 @@ class AdminVueloService:
             fila += 1
 
         return asientos
+
+    def editar_vuelo(self, vuelo_id, datos):
+        conexion = Database.obtener_conexion()
+        cursor = conexion.cursor(row_factory=dict_row)
+
+        try:
+            from datetime import datetime
+            fecha_vuelo_str = f"{datos['fecha']} {datos['hora_salida']}"
+            fecha_vuelo = datetime.strptime(fecha_vuelo_str, "%Y-%m-%d %H:%M")
+
+            cursor.execute("""
+                UPDATE vuelos SET
+                    aerolinea = %s,
+                    origen = %s,
+                    destino = %s,
+                    fecha = %s,
+                    hora_salida = %s,
+                    hora_llegada = %s,
+                    precio = %s
+                WHERE id = %s
+                RETURNING id, aerolinea, origen, destino, fecha, hora_salida, hora_llegada, precio, asientos_disponibles
+            """, (
+                datos["aerolinea"].title(),
+                datos["origen"].title(),
+                datos["destino"].title(),
+                datos["fecha"],
+                datos["hora_salida"],
+                datos["hora_llegada"],
+                datos["precio"],
+                vuelo_id
+            ))
+
+            vuelo = cursor.fetchone()
+            if not vuelo:
+                raise Exception("Vuelo no encontrado")
+
+            conexion.commit()
+
+            return {
+                "id": vuelo["id"],
+                "aerolinea": vuelo["aerolinea"],
+                "origen": vuelo["origen"],
+                "destino": vuelo["destino"],
+                "fecha": str(vuelo["fecha"]),
+                "hora_salida": str(vuelo["hora_salida"]),
+                "hora_llegada": str(vuelo["hora_llegada"]),
+                "precio": float(vuelo["precio"]),
+                "asientos_disponibles": vuelo["asientos_disponibles"]
+            }
+
+        except Exception as e:
+            conexion.rollback()
+            raise e
+
+        finally:
+            cursor.close()
+            conexion.close()

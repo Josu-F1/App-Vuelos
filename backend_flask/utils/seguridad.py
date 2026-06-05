@@ -14,4 +14,4 @@ class Seguridad:
 
     @staticmethod
     def fecha_expiracion_token():
-        return datetime.now() + timedelta(minutes=2)
+        return datetime.now() + timedelta(minutes=10)

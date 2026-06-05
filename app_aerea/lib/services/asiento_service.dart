@@ -23,7 +23,7 @@ class AsientoService {
       throw Exception("Sesión expirada o token inválido");
     }
 
-    throw Exception(response.body);
+    throw Exception(ApiConfig.obtenerMensajeError(response));
   }
 
   Future<Map<String, dynamic>> reservarAsientos({
@@ -52,6 +52,6 @@ class AsientoService {
       throw Exception("Sesión expirada o token inválido");
     }
 
-    throw Exception(response.body);
+    throw Exception(ApiConfig.obtenerMensajeError(response));
   }
 }

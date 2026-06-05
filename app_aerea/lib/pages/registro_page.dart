@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../models/usuario_registro.dart';
@@ -72,8 +73,15 @@ class _RegistroPageState extends State<RegistroPage> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Usuario registrado correctamente")));
       Navigator.pop(context);
     } catch (e) {
+      String msg = e.toString().replaceAll("Exception: ", "");
+      try {
+        final decoded = jsonDecode(msg);
+        if (decoded is Map && decoded.containsKey('error')) {
+          msg = decoded['error'].toString();
+        }
+      } catch (_) {}
       setState(() {
-        mensaje = e.toString().replaceAll("Exception: ", "");
+        mensaje = msg;
       });
     } finally {
       setState(() => cargando = false);
@@ -135,14 +143,20 @@ class _RegistroPageState extends State<RegistroPage> {
                               nombreCtrl,
                               "Nombre completo",
                               Icons.badge,
-                              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]'))],
+                              inputFormatters: [
+                                FilteringTextInputFormatter.allow(RegExp(r'[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]')),
+                                LengthLimitingTextInputFormatter(35),
+                              ],
                             ),
                             const SizedBox(height: 16),
                             _buildInput(
                               cedulaCtrl,
                               "Cédula",
                               Icons.credit_card,
-                              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                                LengthLimitingTextInputFormatter(10),
+                              ],
                             ),
                             const SizedBox(height: 16),
                             _buildInput(correoCtrl, "Correo", Icons.email),

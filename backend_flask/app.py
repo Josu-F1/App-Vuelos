@@ -70,10 +70,21 @@ def registro():
         }), 201
 
     except Exception as e:
+        msg = str(e)
+        error_msg = "No se pudo registrar el usuario"
+        if "usuarios_correo_key" in msg:
+            error_msg = "El correo electrónico ya está registrado"
+        elif "usuarios_usuario_key" in msg:
+            error_msg = "El nombre de usuario ya está registrado"
+        elif "usuarios_cedula_key" in msg:
+            error_msg = "La cédula ya está registrada"
+        elif "duplicada" in msg or "duplicate key" in msg.lower():
+            error_msg = "El usuario o correo ya está registrado"
+
         return jsonify({
-            "error": "No se pudo registrar el usuario",
-            "detalle": str(e)
-        }), 500
+            "error": error_msg,
+            "detalle": msg
+        }), 400
 
 
 @app.route("/api/auth/login", methods=["POST"])
@@ -284,6 +295,9 @@ def crear_vuelo():
     if error:
         return error, codigo
 
+    if not usuario.get("is_admin"):
+        return jsonify({"error": "Acceso denegado. Se requiere ser administrador."}), 403
+
     datos = request.get_json(silent=True)
 
     if not datos:
@@ -319,6 +333,53 @@ def crear_vuelo():
     except Exception as e:
         return jsonify({
             "error": "No se pudo crear el vuelo",
+            "detalle": str(e)
+        }), 400
+
+@app.route("/api/admin/vuelos/<int:vuelo_id>", methods=["PUT"])
+def editar_vuelo(vuelo_id):
+    usuario, error, codigo = obtener_usuario_desde_token()
+
+    if error:
+        return error, codigo
+
+    if not usuario.get("is_admin"):
+        return jsonify({"error": "Acceso denegado. Se requiere ser administrador."}), 403
+
+    datos = request.get_json(silent=True)
+
+    if not datos:
+        return jsonify({
+            "error": "No se recibió JSON válido"
+        }), 400
+
+    campos = [
+        "aerolinea",
+        "origen",
+        "destino",
+        "fecha",
+        "hora_salida",
+        "hora_llegada",
+        "precio"
+    ]
+
+    for campo in campos:
+        if datos.get(campo) is None or datos.get(campo) == "":
+            return jsonify({
+                "error": f"El campo {campo} es obligatorio"
+            }), 400
+
+    try:
+        vuelo = admin_vuelo_service.editar_vuelo(vuelo_id, datos)
+
+        return jsonify({
+            "mensaje": "Vuelo actualizado correctamente",
+            "vuelo": vuelo
+        }), 200
+
+    except Exception as e:
+        return jsonify({
+            "error": "No se pudo actualizar el vuelo",
             "detalle": str(e)
         }), 400
 
